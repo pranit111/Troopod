@@ -1,0 +1,18 @@
+{% comment %}
+  Shared panel heading used by shop / combos / bundles sections.
+  Params: kicker, heading, lede (optional), reveal (rv class on the block)
+{% endcomment %}
+<div class="panel-head{% if reveal %} rv{% endif %}">
+  {%- if kicker != blank -%}
+    <span class="kicker">{{ kicker | escape }}</span>
+  {%- endif -%}
+  <h2 class="d2"{% if kicker != blank %} style="margin-top:12px"{% endif %}>{{ heading | escape }}</h2>
+  {%- if lede != blank -%}
+    <p class="lede">{{ lede | escape }}</p>
+  {%- endif -%}
+  <div class="rule" aria-hidden="true">
+    <i></i>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+    <i></i>
+  </div>
+</div>

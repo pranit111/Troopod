@@ -1,0 +1,42 @@
+{% comment %}
+  Shared product card (shop shelf). Real Shopify data throughout:
+  - title, price, compare-at and % off from the platform
+  - badge from the product metafield custom.badge
+  - rating + review count from product metafields custom.rating / custom.reviews
+  - sold-out state from product.available
+  Params: product, extra (extra classes, e.g. reveal delay)
+{% endcomment %}
+{%- liquid
+  assign badge = product.metafields.custom.badge.value | default: product.metafields.custom.badge
+  assign rating = product.metafields.custom.rating.value
+  assign review_count = product.metafields.custom.reviews.value | default: 0
+  assign extra_class = extra | default: ''
+-%}
+<article class="glass card rv {{ extra_class }}">
+  <div class="shot">
+    {%- if badge != blank -%}
+      <span class="pill">{{ badge | escape }}</span>
+    {%- endif -%}
+    {% render 'purelane-art', product: product, class: 'pimg real', alt: product.title, width: 400 %}
+  </div>
+  <h4>{{ product.title | escape }}</h4>
+  {%- if rating != blank -%}
+    <div class="rate"><b>★ {{ rating }}</b> · {{ review_count }} reviews</div>
+  {%- endif -%}
+  <div class="pr">
+    <strong>{{ product.price | money_without_trailing_zeros }}</strong>
+    {%- if product.compare_at_price > product.price -%}
+      <s>{{ product.compare_at_price | money_without_trailing_zeros }}</s>
+      <em>{{ product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round }}% off</em>
+    {%- endif -%}
+  </div>
+  {%- if product.available -%}
+    <form method="post" action="{{ routes.cart_add_url }}">
+      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      <input type="hidden" name="quantity" value="1">
+      <button type="submit" class="btn btn-ghost btn-sm">Add to cart</button>
+    </form>
+  {%- else -%}
+    <button type="button" class="btn btn-ghost btn-sm" disabled>Sold out</button>
+  {%- endif -%}
+</article>

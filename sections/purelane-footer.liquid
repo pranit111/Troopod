@@ -1,0 +1,81 @@
+{% comment %}
+  Purelane Footer. Prototype footer: brand blurb + three link columns
+  (merchant linklists) + contact + legal line.
+{% endcomment %}
+<footer data-scene="4">
+  <div class="wrap">
+    <div class="fgrid">
+      <div class="fcol">
+        <a class="brand" href="{{ routes.root_url }}" style="margin-bottom:16px">
+          <span class="mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:#b8701c"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/><path d="M12 21v-6"/></svg>
+          </span>
+          <span class="txt"><span class="n1">Purelane</span><span class="n2">Clean, simply</span></span>
+        </a>
+        <p style="max-width:30ch">{{ section.settings.blurb | escape }}</p>
+      </div>
+      {%- for block in section.blocks -%}
+        <div class="fcol" {{ block.shopify_attributes }}>
+          <h5>{{ block.settings.heading | escape }}</h5>
+          {%- if block.settings.menu != blank -%}
+            {%- for link in block.settings.menu.links -%}
+              <a href="{{ link.url }}">{{ link.title | escape }}</a>
+            {%- endfor -%}
+          {%- else -%}
+            {%- comment %} No menu set yet: fallback links keep the prototype
+            layout until the merchant creates real link lists. {% endcomment %}
+            {%- assign fallback_links = block.settings.fallback_links | split: '
+' -%}
+            {%- for line in fallback_links -%}
+              {%- assign parts = line | split: '|' -%}
+              {%- if parts.size >= 2 -%}
+                <a href="{{ parts[1] | strip | escape }}">{{ parts[0] | strip | escape }}</a>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {%- if block.settings.note != blank -%}
+            <p style="font-size:12px;color:rgba(236,230,247,.5)">{{ block.settings.note | escape }}</p>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+    <div class="fbot">
+      <span>{{ section.settings.copyright | escape }}</span>
+      <span>{{ section.settings.legal | escape }}</span>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Purelane Footer",
+  "settings": [
+    { "type": "textarea", "id": "blurb", "label": "Brand text", "default": "Effective cleaning, powered by nature. Made for Indian homes since day one." },
+    { "type": "text", "id": "copyright", "label": "Copyright line", "default": "© 2026 Purelane Eco Products Private Limited" },
+    { "type": "text", "id": "legal", "label": "Legal links text", "default": "Privacy · Terms · Refunds · Contact" }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Link column",
+      "limit": 3,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Shop" },
+        { "type": "link_list", "id": "menu", "label": "Menu" },
+        {
+          "type": "textarea",
+          "id": "fallback_links",
+          "label": "Fallback links (shown only while no menu is selected)",
+          "info": "One per line: Label|URL"
+        },
+        { "type": "text", "id": "note", "label": "Footnote (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Footer"
+    }
+  ]
+}
+{% endschema %}

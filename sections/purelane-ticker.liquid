@@ -1,0 +1,48 @@
+{% comment %}
+  Prototype announcement ticker: 38px scrolling marquee above the hero.
+  Copy is merchant-editable via message blocks. The prototype renders the
+  block list twice; the marquee animates -50%, so the track must hold two
+  identical sets for the loop to look like the prototype.
+{% endcomment %}
+<div class="ticker" aria-hidden="true">
+  <div class="track">
+    {%- for copy in (1..2) -%}
+      {%- for block in section.blocks -%}
+        <span>{{ block.settings.text }}</span>
+      {%- endfor -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Purelane Ticker",
+  "tag": "section",
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Message",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "inline_richtext",
+          "id": "text",
+          "label": "Message",
+          "default": "Free shipping <b>on every bundle across India</b>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Ticker",
+      "blocks": [
+        { "type": "message", "settings": { "text": "Free shipping <b>on every bundle across India</b>" } },
+        { "type": "message", "settings": { "text": "100% plant-based <b>and non-toxic</b>" } },
+        { "type": "message", "settings": { "text": "Loved by <b>30,000+ happy homes</b>" } },
+        { "type": "message", "settings": { "text": "Buy 3 <b>at flat ₹499</b>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

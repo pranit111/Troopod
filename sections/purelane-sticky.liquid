@@ -1,0 +1,25 @@
+{% comment %}
+  Purelane Sticky CTA. Prototype: mobile-only bottom bar (hidden 960px+).
+  Fixed-position chrome, so DOM order is irrelevant; add/remove/reorder safely.
+{% endcomment %}
+<div class="sticky">
+  <span class="lbl"><b>{{ section.settings.line_1 | escape }}</b><span>{{ section.settings.line_2 | escape }}</span></span>
+  <a class="btn btn-primary btn-sm" href="{{ section.settings.cta_link | default: '#bundles' }}">{{ section.settings.cta_label | escape }}</a>
+</div>
+
+{% schema %}
+{
+  "name": "Purelane Sticky CTA",
+  "settings": [
+    { "type": "text", "id": "line_1", "label": "Headline", "default": "Pick any 3, pay ₹499" },
+    { "type": "text", "id": "line_2", "label": "Subline", "default": "Free shipping, always" },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Build bundle" },
+    { "type": "url", "id": "cta_link", "label": "Button link" }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Sticky CTA"
+    }
+  ]
+}
+{% endschema %}

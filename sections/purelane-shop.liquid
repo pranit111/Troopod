@@ -1,0 +1,101 @@
+{% comment %}
+  Purelane Shop (Bestsellers shelf). Renders products from a chosen collection
+  using the shared purelane-product-card snippet. No hardcoded product data.
+{% endcomment %}
+<section class="sec" id="shop" data-scene="3">
+  <div class="wrap">
+    {% render 'purelane-heading',
+      kicker: section.settings.kicker,
+      heading: section.settings.heading,
+      reveal: true %}
+
+    {%- if section.settings.collection != blank and section.settings.collection.products.size > 0 -%}
+      <div class="shelf">
+        {%- for product in section.settings.collection.products limit: section.settings.products_to_show -%}
+          {%- assign delay = forloop.index0 | modulo: 4 -%}
+          {%- assign extra = '' -%}
+          {%- if delay > 0 -%}{%- assign extra = 'rv-d' | append: delay -%}{%- endif -%}
+          {% render 'purelane-product-card', product: product, extra: extra %}
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      {%- comment %} Placeholder shelf: keeps the prototype layout until the
+      merchant connects a collection with products (which replaces this). {% endcomment %}
+      {%- assign fallback_lines = section.settings.fallback_cards | split: '
+' -%}
+      <div class="shelf">
+        {%- for line in fallback_lines -%}
+          {%- assign f = line | split: '|' -%}
+          {%- if f.size >= 8 -%}
+            {%- assign delay = forloop.index0 | modulo: 4 -%}
+            {%- assign extra = '' -%}
+            {%- if delay > 0 -%}{%- assign extra = 'rv-d' | append: delay -%}{%- endif -%}
+            <article class="glass card rv {{ extra }}">
+              <div class="shot">
+                <span class="pill">{{ f[1] | strip | escape }}</span>
+                {%- if forloop.index > 4 -%}
+                  {%- comment %} Prototype cards 5-8 show inline carton art (130×200) at all
+                  widths, while cards 1-4 use .pimg art that only shows below 760px. {% endcomment %}
+                  {{ f[0] | strip | prepend: 'purelane-carton-' | append: '.svg' | inline_asset_content }}
+                {%- else -%}
+                  {% render 'purelane-art', key: f[0] | strip, class: 'pimg', alt: f[2] | strip | escape, width: 400 %}
+                {%- endif -%}
+              </div>
+              <h4>{{ f[2] | strip | escape }}</h4>
+              <div class="rate"><b>★ {{ f[3] | strip | escape }}</b> · {{ f[4] | strip | escape }} reviews</div>
+              <div class="pr"><strong>{{ f[5] | strip | escape }}</strong><s>{{ f[6] | strip | escape }}</s><em>{{ f[7] | strip | escape }}</em></div>
+              <button type="button" class="btn btn-ghost btn-sm">Add to cart</button>
+            </article>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane Shop",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Bestsellers"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Loved by 30,000 homes"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "textarea",
+      "id": "fallback_cards",
+      "label": "Placeholder cards (shown only while the collection has no products)",
+      "info": "One per line: art|pill|title|rating|reviews|price|compare|off",
+      "default": "tap|Best seller|Tap cleaner & limescale remover|4.8|237|₹200|₹299|33% off\nkitchen|Best seller|Kitchen cleaner, foaming|4.8|254|₹200|₹299|33% off\nmetal|Top rated|Copper, bronze & brass cleaner|4.8|231|₹200|₹299|33% off\nwm|New|Washing machine cleaner & descaler|4.8|183|₹200|₹299|33% off\ntap|Best seller|Tap cleaner & limescale remover|4.8|237|₹200|₹299|33% off\nkitchen|Best seller|Kitchen cleaner, foaming|4.8|254|₹200|₹299|33% off\nmetal|Top rated|Copper, bronze & brass cleaner|4.8|231|₹200|₹299|33% off\nwm|New|Washing machine cleaner & descaler|4.8|183|₹200|₹299|33% off"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Shop"
+    }
+  ]
+}
+{% endschema %}

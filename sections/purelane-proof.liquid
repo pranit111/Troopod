@@ -1,0 +1,131 @@
+{% comment %}
+  Purelane Proof. "Why it works" split with a rotating product showcase
+  (rotator blocks: product/art + name + note, driven by purelane.js) and a
+  stats strip (stat blocks).
+{% endcomment %}
+{%- assign rotator = section.blocks | where: 'type', 'rotator' -%}
+{%- assign stats = section.blocks | where: 'type', 'stat' -%}
+{%- assign fallback_art = 'kitchen,tap,laundry,toilet,floor,dish' | split: ',' -%}
+<section class="sec" id="proof" data-scene="3">
+  <div class="wrap">
+    <div class="glass sec-pad rv">
+      <div class="proof">
+        <div class="proof-l">
+          <span class="kicker">{{ section.settings.kicker | escape }}</span>
+          <h2 class="d2" style="margin-top:12px">{{ section.settings.heading | escape | newline_to_br }}</h2>
+          <p class="body-s" style="max-width:40ch">{{ section.settings.text | escape }}</p>
+          <a class="btn btn-primary" href="{{ section.settings.cta_link | default: '#ingredients' }}">
+            {{ section.settings.cta_label | escape }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div class="glass-2 rot" data-rot>
+          <div class="frame">
+            {%- for block in rotator -%}
+              {%- assign product = block.settings.product -%}
+              <span class="pimg {% if forloop.first %}on{% endif %}" role="img" aria-label="{{ block.settings.name | escape }}" data-name="{{ block.settings.name | escape }}" data-note="{{ block.settings.note | escape }}" {{ block.shopify_attributes }}>
+                {% render 'purelane-art', product: product, key: block.settings.art, alt: block.settings.name, width: 400 %}
+              </span>
+            {%- else -%}
+              {%- for key in fallback_art -%}
+                <span class="pimg {% if forloop.first %}on{% endif %}" role="img" data-name="Product" data-note="Made from plants">
+                  {% render 'purelane-art', key: key, width: 400 %}
+                </span>
+              {%- endfor -%}
+            {%- endfor -%}
+          </div>
+          <div class="cap">
+            <b>{%- if rotator.size > 0 -%}{{ rotator.first.settings.name | escape }}{%- else -%}Product{%- endif -%}</b>
+            <span>{%- if rotator.size > 0 -%}{{ rotator.first.settings.note | escape }}{%- else -%}Made from plants{%- endif -%}</span>
+          </div>
+          <div class="dots">
+            {%- for block in rotator -%}
+              <i class="{% if forloop.first %}on{% endif %}"></i>
+            {%- endfor -%}
+          </div>
+        </div>
+      </div>
+      <div class="glass-2 stats proof-stats" style="grid-column:1/-1">
+        {%- for block in stats -%}
+          <div class="stat" {{ block.shopify_attributes }}>
+            <div class="ring">{{ block.settings.value | escape }}</div>
+            <h5>{{ block.settings.label | escape }}</h5>
+            <p>{{ block.settings.text | escape }}</p>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane Proof",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Why it works" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Tough on grime.\nGentle on everything else." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Every formula is built on plant-derived cleansers and essential oils. It behaves exactly like the cleaner you are used to, minus the things you never signed up for." },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "See the ingredient list" },
+    { "type": "url", "id": "cta_link", "label": "Button link", "default": "/collections/all" }
+  ],
+  "blocks": [
+    {
+      "type": "rotator",
+      "name": "Rotator product",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "product_list",
+          "id": "product",
+          "label": "Product",
+          "limit": 1
+        },
+        {
+          "type": "select",
+          "id": "art",
+          "label": "Fallback art (when no product)",
+          "options": [
+            { "value": "kitchen", "label": "Kitchen cleaner" },
+            { "value": "tap", "label": "Tap cleaner" },
+            { "value": "laundry", "label": "Laundry detergent" },
+            { "value": "toilet", "label": "Toilet cleaner" },
+            { "value": "floor", "label": "Floor cleaner" },
+            { "value": "dish", "label": "Dishwash gel" }
+          ],
+          "default": "kitchen"
+        },
+        { "type": "text", "id": "name", "label": "Name", "default": "Kitchen cleaner" },
+        { "type": "text", "id": "note", "label": "Note", "default": "Foam lifts grease, no scrubbing" }
+      ]
+    },
+    {
+      "type": "stat",
+      "name": "Stat",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "value", "label": "Value", "default": "99.9%" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Germ kill" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Tested against germs and bacteria" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Proof",
+      "blocks": [
+        { "type": "rotator", "settings": { "art": "kitchen", "name": "Kitchen cleaner", "note": "Foam lifts grease, no scrubbing" } },
+        { "type": "rotator", "settings": { "art": "tap", "name": "Tap & limescale", "note": "Melts hard water stains" } },
+        { "type": "rotator", "settings": { "art": "laundry", "name": "Laundry detergent", "note": "Tough on odour, soft on fabric" } },
+        { "type": "rotator", "settings": { "art": "toilet", "name": "Toilet cleaner", "note": "Kills 99.9% of germs" } },
+        { "type": "rotator", "settings": { "art": "floor", "name": "Floor cleaner", "note": "Neem powered, pet safe" } },
+        { "type": "rotator", "settings": { "art": "dish", "name": "Dishwash gel", "note": "Cuts grease, kind to hands" } },
+        { "type": "stat", "settings": { "value": "99.9%", "label": "Germ kill", "text": "Tested against germs and bacteria" } },
+        { "type": "stat", "settings": { "value": "0%", "label": "Sulphates", "text": "No SLS, chlorine or parabens" } },
+        { "type": "stat", "settings": { "value": "100%", "label": "Plant based", "text": "Cleansers derived from plants" } },
+        { "type": "stat", "settings": { "value": "4.8", "label": "Rated", "text": "Across 8,000+ verified reviews" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

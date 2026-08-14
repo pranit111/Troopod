@@ -1,0 +1,78 @@
+{% comment %}
+  Purelane Why Bundles. Four benefit cards (blocks: icon select, title, text).
+{% endcomment %}
+<section class="sec" id="whybundles" data-scene="4">
+  <div class="wrap">
+    <div class="glass sec-pad rv">
+      <div class="panel-head">
+        <span class="kicker">{{ section.settings.kicker | escape }}</span>
+        <h2 class="d2" style="margin-top:12px">{{ section.settings.heading | escape }}</h2>
+      </div>
+      <div class="wb">
+        {%- for block in section.blocks -%}
+          <div class="wb-i" {{ block.shopify_attributes }}>
+            <span class="ci">
+              {%- case block.settings.icon -%}
+                {%- when 'save' -%}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M16.5 7.2C15.6 6 14 5.4 12 5.4c-2.4 0-4 1.1-4 2.9 0 2 1.7 2.7 4.2 3.3 2.7.6 4.3 1.4 4.3 3.4 0 1.9-1.7 3.1-4.5 3.1-2.2 0-3.8-.7-4.8-2"/></svg>
+                {%- when 'price' -%}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.4"/><path d="m8.4 12.2 2.4 2.4 4.8-5"/></svg>
+                {%- when 'star' -%}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8Z"/></svg>
+                {%- else -%}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 16.4V7.2h10.2v9.2"/><path d="M12.8 10.4h4l3.6 3.2v2.8h-7.6"/><circle cx="6.6" cy="18" r="1.9"/><circle cx="16.6" cy="18" r="1.9"/></svg>
+              {%- endcase -%}
+            </span>
+            <h4>{{ block.settings.title | escape }}</h4>
+            <p>{{ block.settings.text | escape }}</p>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane Why Bundles",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "The smarter way to shop" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Why bundles beat buying single" }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "save", "label": "Rupee" },
+            { "value": "price", "label": "Check" },
+            { "value": "star", "label": "Star" },
+            { "value": "ship", "label": "Van" }
+          ],
+          "default": "save"
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Save up to 45%" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Versus buying the same products separately" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Why Bundles",
+      "blocks": [
+        { "type": "benefit", "settings": { "icon": "save", "title": "Save up to 45%", "text": "Versus buying the same products separately" } },
+        { "type": "benefit", "settings": { "icon": "price", "title": "One flat price", "text": "No calculators, no comparing carts" } },
+        { "type": "benefit", "settings": { "icon": "star", "title": "Curated by experts", "text": "Products picked to work well together" } },
+        { "type": "benefit", "settings": { "icon": "ship", "title": "Free shipping always", "text": "Included on every bundle, all India" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

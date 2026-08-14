@@ -1,0 +1,73 @@
+{% comment %}
+  Purelane product art renderer.
+  - product: render the product's featured image
+  - key: fallback art asset when no product image (kitchen|tap|metal|wm|dish|
+         laundry|floor|toilet|handwash|eraser|kbtl|tbtl|mbtl|combo2)
+  - else: generic placeholder (also used for products without images)
+  Pass: class (extra classes), alt (alt text), width (img width)
+  No width/height attributes: the prototype sizes .pimg art with CSS height
+  rules + aspect-ratio, so the intrinsic ratio must come from the
+  aspect-ratio style alone (attributes would pin the box and break it).
+{% endcomment %}
+{%- liquid
+  assign art_key = key | default: ''
+  assign art_class = class | default: ''
+  assign art_alt = alt | default: ''
+  assign art_width = width | default: 600
+  assign art_ratio = '0.6387'
+  case art_key
+  when 'dish'
+    assign art_ratio = '0.624'
+  when 'floor'
+    assign art_ratio = '0.6312'
+  when 'kbtl'
+    assign art_ratio = '0.3229'
+  when 'kitchen'
+    assign art_ratio = '0.6387'
+  when 'laundry'
+    assign art_ratio = '0.6302'
+  when 'mbtl'
+    assign art_ratio = '0.3416'
+  when 'metal'
+    assign art_ratio = '0.6993'
+  when 'tap'
+    assign art_ratio = '0.6387'
+  when 'tbtl'
+    assign art_ratio = '0.322'
+  when 'toilet'
+    assign art_ratio = '0.6139'
+  when 'wm'
+    assign art_ratio = '0.6148'
+  when 'handwash'
+    assign art_ratio = '0.7453'
+  when 'eraser'
+    assign art_ratio = '1.3187'
+  when 'combo2'
+    assign art_ratio = '1.1247'
+  endcase
+-%}
+{%- if product != blank and product.featured_image != blank -%}
+  <img
+    class="{{ art_class }}"
+    src="{{ product.featured_image | image_url: width: art_width }}"
+    alt="{{ art_alt | default: product.featured_image.alt | default: product.title | escape }}"
+    style="aspect-ratio: {{ product.featured_image.aspect_ratio }}"
+    loading="lazy"
+  >
+{%- elsif art_key != '' -%}
+  <img
+    class="{{ art_class }}"
+    src="{{ art_key | prepend: 'purelane-art-' | append: '.svg' | asset_url }}"
+    alt="{{ art_alt | escape }}"
+    style="aspect-ratio: {{ art_ratio }}"
+    loading="lazy"
+  >
+{%- else -%}
+  <img
+    class="{{ art_class }}"
+    src="{{ 'purelane-placeholder.svg' | asset_url }}"
+    alt="{{ art_alt | escape }}"
+    style="aspect-ratio: 0.6387"
+    loading="lazy"
+  >
+{%- endif -%}

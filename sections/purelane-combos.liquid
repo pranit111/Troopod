@@ -1,0 +1,351 @@
+{% comment %}
+  Purelane Combos (best-selling combo rail). Each combo is a block:
+  - products come from the platform (product_list)
+  - compare price is the sum of the products' compare-at prices
+  - offer price is a merchant setting; "You save" is computed from the diff
+  - add-to-cart adds every product in the combo in one form post
+{% endcomment %}
+<section class="sec" id="combos" data-scene="3">
+  <div class="wrap">
+    <div class="panel-head rv">
+      <span class="kicker">{{ section.settings.kicker | escape }}</span>
+      <h2 class="d2" style="margin-top:12px">{{ section.settings.heading | escape }}</h2>
+      <div class="rule" aria-hidden="true">
+        <i></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+        <i></i>
+      </div>
+      <p class="lede" style="margin:14px auto 0">{{ section.settings.lede | escape }}</p>
+    </div>
+
+    <div class="comborail rv">
+      {%- for block in section.blocks -%}
+        {%- assign combo_products = block.settings.products -%}
+        {%- assign compare_total = 0 -%}
+        {%- for product in combo_products -%}
+          {%- if product.compare_at_price > product.price -%}
+            {%- assign compare_total = compare_total | plus: product.compare_at_price -%}
+          {%- else -%}
+            {%- assign compare_total = compare_total | plus: product.price -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- assign price_int = block.settings.price | remove: '₹' | remove: ',' | plus: 0 -%}
+        {%- assign compare_int = block.settings.compare | remove: '₹' | remove: ',' | plus: 0 -%}
+        {%- if compare_int <= 0 -%}
+          {%- assign compare_int = compare_total -%}
+          {%- assign compare_display = compare_total | money_without_trailing_zeros -%}
+        {%- else -%}
+          {%- assign compare_display = block.settings.compare -%}
+        {%- endif -%}
+        {%- assign save_amount = compare_int | minus: price_int -%}
+        {%- if block.settings.save_override != blank -%}
+          {%- assign save_text = block.settings.save_override -%}
+        {%- elsif save_amount > 0 -%}
+          {%- assign save_text = 'You save ' | append: save_amount | prepend: '₹' -%}
+        {%- else -%}
+          {%- assign save_text = '' -%}
+        {%- endif -%}
+        {%- assign cnt = combo_products.size -%}
+        {%- if cnt == 0 -%}
+          {%- if block.settings.count != blank -%}
+            {%- assign cnt = block.settings.count | plus: 0 -%}
+          {%- else -%}
+            {%- assign cnt = block.settings.art | split: ',' | size -%}
+          {%- endif -%}
+        {%- endif -%}
+        <article class="glass combo{% if block.settings.highlight %} hero-combo{% endif %}" {{ block.shopify_attributes }}>
+          <div class="tray">
+            {%- if save_text != blank -%}
+              <span class="save">{{ save_text | escape }}</span>
+            {%- endif -%}
+            {%- if block.settings.flag != blank -%}
+              <span class="flag">{{ block.settings.flag | escape }}</span>
+            {%- endif -%}
+            <div class="stack">
+              {%- if combo_products.size > 0 -%}
+                {%- assign taglines = block.settings.tagline_1 | append: '|' | append: block.settings.tagline_2 | append: '|' | append: block.settings.tagline_3 | split: '|' -%}
+                {%- for product in combo_products -%}
+                  {%- if forloop.first == false -%}
+                    <span class="plus" aria-hidden="true">+</span>
+                  {%- endif -%}
+                  <span class="it">
+                    {% render 'purelane-art', product: product, class: 'pimg', alt: product.title, width: 300 %}
+                    {%- if taglines[forloop.index0] != blank -%}
+                      <span>{{ taglines[forloop.index0] | escape }}</span>
+                    {%- endif -%}
+                  </span>
+                {%- endfor -%}
+              {%- else -%}
+                {%- comment %} No products picked yet: show the fallback art so the
+                card keeps the prototype geometry until the merchant connects
+                real products (which replace these automatically). {% endcomment %}
+                {%- assign taglines = block.settings.tagline_1 | append: '|' | append: block.settings.tagline_2 | append: '|' | append: block.settings.tagline_3 | split: '|' -%}
+                {%- assign art_keys = block.settings.art | split: ',' -%}
+                {%- for art_key in art_keys -%}
+                  {%- assign art_key = art_key | strip -%}
+                  {%- if forloop.first == false -%}
+                    <span class="plus" aria-hidden="true">+</span>
+                  {%- endif -%}
+                  <span class="it">
+                    {%- if art_key == 'tile' -%}
+                      <span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg></span>
+                    {%- else -%}
+                      {% render 'purelane-art', key: art_key, class: 'pimg', alt: block.settings.title, width: 300 %}
+                    {%- endif -%}
+                    {%- if taglines[forloop.index0] != blank -%}
+                      <span>{{ taglines[forloop.index0] | escape }}</span>
+                    {%- endif -%}
+                  </span>
+                {%- endfor -%}
+              {%- endif -%}
+            </div>
+          </div>
+          <div class="body">
+            <h3>{{ block.settings.title | escape }}</h3>
+            <div class="cnt">{{ cnt }} product{% if cnt != 1 %}s{% endif %}</div>
+            <p class="inc">{{ block.settings.description | escape }}</p>
+            <div class="prow">
+              <strong>{{ block.settings.price | escape }}</strong>
+              {%- if save_amount > 0 -%}
+                <s>{{ compare_display | escape }}</s>
+                <em>Save {{ save_amount | prepend: '₹' }}</em>
+              {%- endif -%}
+            </div>
+            <div class="fine">{{ section.settings.fine_print | escape }}</div>
+            {%- if combo_products.size > 0 -%}
+              <form method="post" action="{{ routes.cart_add_url }}">
+                {%- for product in combo_products -%}
+                  <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                {%- endfor -%}
+                <button type="submit" class="btn {% if block.settings.highlight %}btn-primary{% else %}btn-ghost{% endif %}">
+                  {{ block.settings.button_label | escape }}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+                </button>
+              </form>
+            {%- else -%}
+              <a class="btn {% if block.settings.highlight %}btn-primary{% else %}btn-ghost{% endif %}" href="{{ block.settings.button_link | default: '#bundles' }}">
+                {{ block.settings.button_label | escape }}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+              </a>
+            {%- endif -%}
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+
+    <div class="swipecue" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+      Swipe for more combos
+    </div>
+    <p class="railnote">{{ section.settings.note | escape }}</p>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane Combos",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Pre-built to save you money"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Best selling combos"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Intro text",
+      "default": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own."
+    },
+    {
+      "type": "text",
+      "id": "fine_print",
+      "label": "Fine print",
+      "default": "Inclusive of all taxes · COD available"
+    },
+    {
+      "type": "textarea",
+      "id": "note",
+      "label": "Rail note",
+      "default": "Tapping \"Shop bundle\" opens the bundle picker with these products already added. You can still swap anything before you pay."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "combo",
+      "name": "Combo",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Kitchen essentials"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Includes: Foaming Kitchen Cleaner, Dishwash Gel & Tap Cleaner."
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Products (up to 3)",
+          "limit": 3
+        },
+        {
+          "type": "text",
+          "id": "tagline_1",
+          "label": "Product 1 tagline"
+        },
+        {
+          "type": "text",
+          "id": "tagline_2",
+          "label": "Product 2 tagline"
+        },
+        {
+          "type": "text",
+          "id": "tagline_3",
+          "label": "Product 3 tagline"
+        },
+        {
+          "type": "text",
+          "id": "art",
+          "label": "Fallback art keys (comma-separated, used until products are selected)",
+          "default": "kitchen,dish,tap",
+          "info": "kitchen | tap | dish | laundry | wm | floor | toilet | eraser | metal | handwash | tile"
+        },
+        {
+          "type": "text",
+          "id": "compare",
+          "label": "Compare-at total (with currency symbol)",
+          "info": "Shown struck through; leave empty to compute from the selected products."
+        },
+        {
+          "type": "text",
+          "id": "count",
+          "label": "Product count shown (only when no products selected)"
+        },
+        {
+          "type": "text",
+          "id": "price",
+          "label": "Offer price (with currency symbol)",
+          "default": "₹499"
+        },
+        {
+          "type": "text",
+          "id": "save_override",
+          "label": "Save label (leave empty to compute from prices)"
+        },
+        {
+          "type": "text",
+          "id": "flag",
+          "label": "Flag label (optional)",
+          "default": "Most popular"
+        },
+        {
+          "type": "checkbox",
+          "id": "highlight",
+          "label": "Highlight this combo",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Shop bundle"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link (used when no products selected)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Combos",
+      "blocks": [
+        {
+          "type": "combo",
+          "settings": {
+            "title": "Kitchen essentials",
+            "description": "Includes: Foaming Kitchen Cleaner, Dishwash Gel & Tap Cleaner. Everything for a sparkling kitchen, no need to pick separately.",
+            "tagline_1": "Cuts grease instantly",
+            "tagline_2": "Squeaky clean dishes",
+            "tagline_3": "Melts hard water stains",
+            "art": "kitchen,dish,tap",
+            "compare": "₹897",
+            "price": "₹499",
+            "flag": "Most popular"
+          }
+        },
+        {
+          "type": "combo",
+          "settings": {
+            "title": "Laundry care bundle",
+            "description": "Includes: Laundry Detergent, Fabric Conditioner & Machine Cleaner Powder. Softer, fresher wash, all in one box.",
+            "tagline_1": "Removes tough stains & odour",
+            "tagline_2": "Softens & freshens every wash",
+            "tagline_3": "Deep-cleans your machine",
+            "art": "laundry,tile,wm",
+            "compare": "₹947",
+            "price": "₹499"
+          }
+        },
+        {
+          "type": "combo",
+          "settings": {
+            "title": "Complete home bundle",
+            "description": "Includes: Kitchen Cleaner, Laundry Detergent, Floor Cleaner, Toilet Cleaner & Handwash. Our biggest saving box.",
+            "tagline_1": "Cuts grease instantly",
+            "tagline_2": "Kills 99.9% germs",
+            "tagline_3": "Gentle hydration for hands",
+            "art": "kitchen,floor,handwash",
+            "compare": "₹1,495",
+            "count": "5",
+            "price": "₹799",
+            "save_override": "Biggest saving",
+            "flag": "Best value",
+            "highlight": true
+          }
+        },
+        {
+          "type": "combo",
+          "settings": {
+            "title": "Bathroom deep clean",
+            "description": "Includes: Toilet Cleaner, Tap Cleaner & Magic Eraser. A complete bathroom refresh in one box.",
+            "tagline_1": "Kills 99.9% germs",
+            "tagline_2": "Melts hard water stains",
+            "tagline_3": "Scrubs away soap scum",
+            "art": "toilet,tap,eraser",
+            "compare": "₹897",
+            "price": "₹499"
+          }
+        },
+        {
+          "type": "combo",
+          "settings": {
+            "title": "Hard water solution kit",
+            "description": "Includes: Tap Cleaner & Toilet Cleaner. A quick, focused fix for hard water stains across the home.",
+            "tagline_1": "Melts hard water stains",
+            "tagline_2": "Fights limescale in the bowl",
+            "art": "tap,toilet",
+            "compare": "₹598",
+            "price": "₹349"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

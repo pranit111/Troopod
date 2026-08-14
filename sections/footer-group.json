@@ -1,0 +1,42 @@
+{
+  "name": "t:sections.footer.name",
+  "type": "footer",
+  "sections": {
+    "purelane-footer": {
+      "type": "purelane-footer",
+      "blocks": {
+        "col1": {
+          "type": "column",
+          "settings": {
+            "heading": "Shop",
+            "fallback_links": "Bestsellers|#shop\nKitchen|#shop\nLaundry|#shop\nHome|#shop\nSkin|#shop\nStarter kits|#bundles"
+          }
+        },
+        "col2": {
+          "type": "column",
+          "settings": {
+            "heading": "About",
+            "fallback_links": "How it works|#how\nSustainability|#ingredients\nFAQs|#proof\nReviews|#reviews"
+          }
+        },
+        "col3": {
+          "type": "column",
+          "settings": {
+            "heading": "Get in touch",
+            "fallback_links": "hello@purelane.com|mailto:hello@purelane.com\n+91 9930 123 234|tel:+919930123234",
+            "note": "Purelane Eco Products Pvt Ltd"
+          }
+        }
+      },
+      "block_order": [
+        "col1",
+        "col2",
+        "col3"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "purelane-footer"
+  ]
+}

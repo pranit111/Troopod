@@ -1,0 +1,173 @@
+{% comment %}
+  Purelane Reviews (marquee rail). Reviews come from the platform:
+  - preferred source: "purelane_review" metaobjects (see build notes for the
+    definition) — renders twice when there are few, so the loop stays seamless
+  - fallback: preset blocks (still editable) so the section never renders empty
+{% endcomment %}
+<section class="sec revband" id="reviews" data-scene="1">
+  <div class="wrap">
+    <div class="revhead rv">
+      <span class="kicker">{{ section.settings.kicker | escape }}</span>
+      {%- if section.settings.agg_1 != blank -%}
+        <span class="agg"><span class="st">★★★★★</span> {{ section.settings.agg_1 }}</span>
+      {%- endif -%}
+      {%- if section.settings.agg_2 != blank -%}
+        <span class="agg">{{ section.settings.agg_2 }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+  <div class="revrail rv" aria-label="Customer reviews">
+    <div class="revtrack">
+      {%- assign meta_reviews = shop.metaobjects.purelane_review.values -%}
+      {%- if meta_reviews.size > 0 -%}
+        {%- assign passes = 1 -%}
+        {%- if meta_reviews.size <= 6 -%}{%- assign passes = 2 -%}{%- endif -%}
+        {%- for pass in (1..passes) -%}
+          {%- for review in meta_reviews -%}
+            <article class="glass-2 rcard">
+              <div class="st">
+                {%- assign stars = review.rating | default: 5 -%}
+                {%- for s in (1..5) -%}
+                  {%- if s <= stars -%}★{%- else -%}☆{%- endif -%}
+                {%- endfor -%}
+              </div>
+              <h5>{{ review.title | escape }}</h5>
+              <p>{{ review.body | escape }}</p>
+              <div class="who">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+                <b>{{ review.author | escape }}</b>
+                {%- if review.product != blank -%}
+                  <span>· {{ review.product.value.title | escape }}</span>
+                {%- endif -%}
+              </div>
+            </article>
+          {%- endfor -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for pass in (1..2) -%}
+          {%- for block in section.blocks -%}
+            <article class="glass-2 rcard" {{ block.shopify_attributes }}>
+              <div class="st">★★★★★</div>
+              <h5>{{ block.settings.title | escape }}</h5>
+              <p>{{ block.settings.body | escape }}</p>
+              <div class="who">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+                <b>{{ block.settings.author | escape }}</b>
+                <span>· {{ block.settings.product | escape }}</span>
+              </div>
+            </article>
+          {%- endfor -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}{
+  "name": "Purelane Reviews",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "That's what they said"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "agg_1",
+      "label": "Rating summary",
+      "default": "<b>4.8</b> from 8,000+ reviews"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "agg_2",
+      "label": "Second summary",
+      "default": "Loved by <b>12 lakh+</b> homes"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review (fallback)",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Works like a charm"
+        },
+        {
+          "type": "textarea",
+          "id": "body",
+          "label": "Review text",
+          "default": "Finally an eco option that cleans as well as the chemical detergent I used for years, and it smells better."
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Author",
+          "default": "Anita"
+        },
+        {
+          "type": "text",
+          "id": "product",
+          "label": "Product",
+          "default": "Laundry detergent"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Reviews",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "title": "Works like a charm",
+            "body": "Finally an eco option that cleans as well as the chemical detergent I used for years, and it smells better.",
+            "author": "Anita",
+            "product": "Laundry detergent"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "title": "Best dishwash ever",
+            "body": "Our old dishwash left my help with dry, cracked skin. That stopped completely after we switched.",
+            "author": "Priya",
+            "product": "Dishwash gel"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "title": "Great product, great packaging",
+            "body": "Very soft on hands with a lovely fragrance, and it feels good to be using far less plastic.",
+            "author": "Sunita",
+            "product": "Liquid handwash"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "title": "Dog friendly",
+            "body": "We switched because chemical floor cleaners were setting off my dog's allergies. No reactions since.",
+            "author": "Rohit S.",
+            "product": "Floor cleaner"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "title": "Sparkling taps again",
+            "body": "Hard water had ruined our bathroom fittings. Two sprays and the scale wipes straight off, no scrubbing.",
+            "author": "Verified buyer",
+            "product": "Tap cleaner"
+          }
+        }
+      ]
+    }
+  ]
+}{% endschema %}

@@ -1,0 +1,57 @@
+{% comment %}
+  Purelane Range. "Every room, one shelf" strip of product art. Renders the
+  first 10 products of a merchant-chosen collection; falls back to prototype
+  art assets when the collection is empty or unset.
+{% endcomment %}
+{%- assign range_products = section.settings.collection.products | default: empty -%}
+{%- assign fallback_art = 'floor,tap,kitchen,toilet,laundry,dish,metal,wm,handwash,eraser' | split: ',' -%}
+<section class="sec" id="range" data-scene="3">
+  <div class="wrap">
+    <div class="glass range rv">
+      <div class="range-head">
+        <div>
+          <span class="kicker">{{ section.settings.kicker | escape }}</span>
+          <h2 class="d2" style="margin-top:10px">{{ section.settings.heading | escape }}</h2>
+        </div>
+        <p class="body-s" style="max-width:34ch;margin-bottom:4px">{{ section.settings.text | escape }}</p>
+      </div>
+      <div class="stripwrap">
+        <div class="rangerow">
+          {%- if range_products.size > 0 -%}
+            {%- for product in range_products limit: 10 -%}
+              <span class="pimg" role="img" aria-label="{{ product.title | escape }}">
+                {% render 'purelane-art', product: product, alt: product.title, width: 400 %}
+              </span>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for key in fallback_art -%}
+              <span class="pimg" role="img" aria-label="Product visual">
+                {% render 'purelane-art', key: key, width: 400 %}
+              </span>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+      <p class="striphint">{{ section.settings.hint | escape }}</p>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane Range",
+  "tag": "section",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Collection (first 10 products)" },
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "The full range" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Every room, one shelf" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Floors, taps, kitchen, laundry, bathroom and hands. Fourteen plant-based formulas that replace every harsh bottle under your sink." },
+    { "type": "text", "id": "hint", "label": "Swipe hint", "default": "Swipe to see the full shelf" }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Range"
+    }
+  ]
+}
+{% endschema %}

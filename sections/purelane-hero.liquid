@@ -1,0 +1,275 @@
+{% comment %}
+  Purelane Hero. Ported from the prototype with merchant-editable settings.
+  - headline lines 1-3, optional lime accent on line 3
+  - lede, both CTAs
+  - badge blocks (max 3): icon + text, rendered as the desktop rail and the
+    mobile strip from the same blocks
+  - slide blocks (max 3): offer stage (1/2/3 products), products come from
+    the platform; compare price is the sum of the products' compare-at prices
+{% endcomment %}
+<section class="hero" data-scene="1">
+  <div class="hero-grid">
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="badges glass-2" aria-label="Product promises">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'badge' -%}
+            <div class="badge" {{ block.shopify_attributes }}>
+              <span class="bi">
+                {%- case block.settings.icon -%}
+                  {%- when 'shield' -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6.2c0 4.3 3.1 7.6 7.5 8.8 4.4-1.2 7.5-4.5 7.5-8.8V6L12 3Z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>
+                  {%- when 'ban' -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M6.4 17.6 17.6 6.4"/></svg>
+                  {%- else -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+                {%- endcase -%}
+              </span>
+              <span>{{ block.settings.text | newline_to_br }}</span>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="hero-copy">
+      <h1 class="d1 rv in">
+        {{ section.settings.headline_1 | escape }}<br>
+        {{ section.settings.headline_2 | escape }}<br>
+        {%- if section.settings.accent_line -%}
+          <span class="lime">{{ section.settings.headline_3 | escape }}</span>
+        {%- else -%}
+          {{ section.settings.headline_3 | escape }}
+        {%- endif -%}
+      </h1>
+      <div class="rule rv rv-d1" aria-hidden="true">
+        <i></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+        <i></i>
+      </div>
+      <p class="lede rv rv-d2">{{ section.settings.lede | escape }}</p>
+      <div class="hero-cta rv rv-d3">
+        <a class="btn btn-primary" href="{{ section.settings.cta1_link | default: '#shop' }}">
+          {{ section.settings.cta1_label | escape }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="{{ section.settings.cta2_link | default: '#shop' }}">{{ section.settings.cta2_label | escape }}</a>
+      </div>
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="badgestrip rv rv-d4">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'badge' -%}
+              <div class="glass-2" {{ block.shopify_attributes }}>
+                {%- case block.settings.icon -%}
+                  {%- when 'shield' -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6.2c0 4.3 3.1 7.6 7.5 8.8 4.4-1.2 7.5-4.5 7.5-8.8V6L12 3Z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>
+                  {%- when 'ban' -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M6.4 17.6 17.6 6.4"/></svg>
+                  {%- else -%}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+                {%- endcase -%}
+                {{ block.settings.text | newline_to_br }}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="hero-prod" data-hero-product>
+      {%- assign slides = section.blocks | where: 'type', 'slide' -%}
+      {%- assign fallback_art = 'kbtl,tbtl|kbtl,tbtl|mbtl|kbtl' | split: ',' -%}
+      <div class="hstage" data-hstage>
+        {%- for block in slides -%}
+          {%- assign fallback = fallback_art[forloop.index0] | split: '|' -%}
+          {%- assign slide_products = block.settings.products -%}
+          <div class="hslide hs{{ forloop.index }}{% if forloop.first %} on{% endif %}" data-n="{{ forloop.index }}" {{ block.shopify_attributes }}>
+            {%- assign letters = 'a,b,c,d,e' | split: ',' -%}
+            {%- for product in slide_products -%}
+              <img
+                class="hp {{ letters[forloop.index0] }} d{{ forloop.index }}"
+                src="{{ product.featured_image | image_url: width: 800 }}"
+                alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                width="{{ product.featured_image.width }}"
+                height="{{ product.featured_image.height }}"
+                style="aspect-ratio: {{ product.featured_image.aspect_ratio }}"
+                {% if forloop.index <= 3 %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+              >
+            {%- else -%}
+              {%- for key in fallback -%}
+                {%- assign art_class = 'hp ' | append: letters[forloop.index0] | append: ' d' | append: forloop.index -%}
+                {% render 'purelane-art', key: key, class: art_class, alt: 'Product visual' %}
+              {%- endfor -%}
+            {%- endfor -%}
+            <div class="glass-2 ptag">
+              <span class="lbl">{{ block.settings.label | escape }}</span>
+              <span class="val">
+                <strong>{{ block.settings.price | escape }}</strong>
+                {%- assign compare = 0 -%}
+                {%- for product in slide_products -%}
+                  {%- if product.compare_at_price > product.price -%}
+                    {%- assign compare = compare | plus: product.compare_at_price -%}
+                  {%- else -%}
+                    {%- assign compare = compare | plus: product.price -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- if compare > 0 -%}
+                  <s>{{ compare | money_without_trailing_zeros }}</s>
+                {%- else -%}
+                  <s>{{ block.settings.compare_price | escape }}</s>
+                {%- endif -%}
+              </span>
+              <span class="cut">{{ block.settings.cut_text | escape }}</span>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+      <div class="hdots" data-hdots>
+        {%- for block in slides -%}
+          <button type="button" class="{% if forloop.first %}on{% endif %}" aria-label="Show {{ forloop.index }} product{% if forloop.index > 1 %}s{% endif %}"></button>
+        {%- endfor -%}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane Hero",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "headline_1",
+      "label": "Headline line 1",
+      "default": "Clean"
+    },
+    {
+      "type": "text",
+      "id": "headline_2",
+      "label": "Headline line 2",
+      "default": "That"
+    },
+    {
+      "type": "text",
+      "id": "headline_3",
+      "label": "Headline line 3",
+      "default": "Lasts"
+    },
+    {
+      "type": "checkbox",
+      "id": "accent_line",
+      "label": "Highlight headline line 3 in lime",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Intro text",
+      "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it."
+    },
+    {
+      "type": "text",
+      "id": "cta1_label",
+      "label": "Primary button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "cta1_link",
+      "label": "Primary button link",
+      "default": "/collections/all"
+    },
+    {
+      "type": "text",
+      "id": "cta2_label",
+      "label": "Secondary button label",
+      "default": "How it works"
+    },
+    {
+      "type": "url",
+      "id": "cta2_link",
+      "label": "Secondary button link",
+      "default": "/collections/all"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Badge",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "ban", "label": "Banned" }
+          ],
+          "default": "leaf"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text (one line per row)",
+          "default": "Plant\npowered"
+        }
+      ]
+    },
+    {
+      "type": "slide",
+      "name": "Offer slide",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Single bottle"
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Products (up to 3)",
+          "limit": 3
+        },
+        {
+          "type": "text",
+          "id": "price",
+          "label": "Offer price (with currency symbol)",
+          "default": "₹200"
+        },
+        {
+          "type": "text",
+          "id": "compare_price",
+          "label": "Compare-at price fallback (shown until products are assigned)",
+          "default": "₹299"
+        },
+        {
+          "type": "text",
+          "id": "cut_text",
+          "label": "Savings label (leave empty to show nothing)",
+          "default": "33% off"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane Hero",
+      "blocks": [
+        { "type": "badge", "settings": { "icon": "leaf", "text": "Plant\npowered" } },
+        { "type": "badge", "settings": { "icon": "shield", "text": "Kids & pet safe" } },
+        { "type": "badge", "settings": { "icon": "ban", "text": "Zero harsh chem" } },
+        { "type": "slide", "settings": { "label": "Single bottle", "price": "₹200", "compare_price": "₹299", "cut_text": "33% off" } },
+        { "type": "slide", "settings": { "label": "Any 2 products", "price": "₹349", "compare_price": "₹598", "cut_text": "Save ₹249" } },
+        { "type": "slide", "settings": { "label": "Any 3 products", "price": "₹499", "compare_price": "₹897", "cut_text": "Save ₹398" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
